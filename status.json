@@ -1,0 +1,48 @@
+{
+  "generated": "2026-12-24T16:16:14Z",
+  "targets": {
+    "home": "https://kayanpanel.com/",
+    "health": "https://kayanpanel.com/healthz"
+  },
+  "last": [
+    {
+      "ts": "2026-12-24T16:16:14Z",
+      "target": "home",
+      "code": 200,
+      "ms": 239,
+      "state": "up"
+    },
+    {
+      "ts": "2026-12-24T16:16:14Z",
+      "target": "health",
+      "code": 200,
+      "ms": 401,
+      "state": "up"
+    }
+  ],
+  "w7": {
+    "home": {
+      "checks": 1,
+      "up": 1,
+      "uptime": 100.0
+    },
+    "health": {
+      "checks": 1,
+      "up": 1,
+      "uptime": 100.0
+    }
+  },
+  "w30": {
+    "home": {
+      "checks": 1,
+      "up": 1,
+      "uptime": 100.0
+    },
+    "health": {
+      "checks": 1,
+      "up": 1,
+      "uptime": 100.0
+    }
+  },
+  "total_checks": 2
+}
