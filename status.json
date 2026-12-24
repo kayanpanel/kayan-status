@@ -1,48 +1,48 @@
 {
-  "generated": "2026-12-24T20:05:34Z",
+  "generated": "2026-12-24T20:41:55Z",
   "targets": {
     "home": "https://kayanpanel.com/",
     "health": "https://kayanpanel.com/healthz"
   },
   "last": [
     {
-      "ts": "2026-12-24T20:05:34Z",
+      "ts": "2026-12-24T20:41:55Z",
       "target": "home",
       "code": 200,
-      "ms": 181,
+      "ms": 210,
       "state": "up"
     },
     {
-      "ts": "2026-12-24T20:05:34Z",
+      "ts": "2026-12-24T20:41:55Z",
       "target": "health",
       "code": 200,
-      "ms": 152,
+      "ms": 410,
       "state": "up"
     }
   ],
   "w7": {
     "home": {
-      "checks": 7,
-      "up": 7,
+      "checks": 8,
+      "up": 8,
       "uptime": 100.0
     },
     "health": {
-      "checks": 7,
-      "up": 7,
+      "checks": 8,
+      "up": 8,
       "uptime": 100.0
     }
   },
   "w30": {
     "home": {
-      "checks": 7,
-      "up": 7,
+      "checks": 8,
+      "up": 8,
       "uptime": 100.0
     },
     "health": {
-      "checks": 7,
-      "up": 7,
+      "checks": 8,
+      "up": 8,
       "uptime": 100.0
     }
   },
-  "total_checks": 14
+  "total_checks": 16
 }
