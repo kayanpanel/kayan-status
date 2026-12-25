@@ -43,3 +43,5 @@ ts,target,url,code,ms,state
 2026-12-25T06:13:58Z,health,https://kayanpanel.com/healthz,200,76,up
 2026-12-25T07:18:12Z,home,https://kayanpanel.com/,200,201,up
 2026-12-25T07:18:12Z,health,https://kayanpanel.com/healthz,200,153,up
+2026-12-25T08:22:16Z,home,https://kayanpanel.com/,200,258,up
+2026-12-25T08:22:16Z,health,https://kayanpanel.com/healthz,200,158,up
