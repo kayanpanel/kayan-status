@@ -1,51 +1,60 @@
 {
-  "generated": "2026-12-25T23:34:25Z",
+  "generated": "2026-12-25T23:40:03Z",
   "interval_minutes": 35,
   "interval_note": "the cron asks for 5 minutes; GitHub runs it about every 35 minutes",
   "interval_samples": 20,
+  "first_check": "2026-12-24T16:16:14Z",
   "targets": {
     "home": "https://kayanpanel.com/",
     "health": "https://kayanpanel.com/healthz"
   },
   "last": [
     {
-      "ts": "2026-12-25T23:34:25Z",
+      "ts": "2026-12-25T23:40:03Z",
       "target": "home",
       "code": 200,
-      "ms": 478,
+      "ms": 244,
       "state": "up"
     },
     {
-      "ts": "2026-12-25T23:34:25Z",
+      "ts": "2026-12-25T23:40:03Z",
       "target": "health",
       "code": 200,
-      "ms": 285,
+      "ms": 184,
       "state": "up"
     }
   ],
   "w7": {
     "home": {
-      "checks": 49,
-      "up": 49,
+      "checks": 50,
+      "up": 50,
       "uptime": 100.0
     },
     "health": {
-      "checks": 49,
-      "up": 49,
+      "checks": 50,
+      "up": 50,
       "uptime": 100.0
     }
   },
   "w30": {
     "home": {
-      "checks": 49,
-      "up": 49,
+      "checks": 50,
+      "up": 50,
       "uptime": 100.0
     },
     "health": {
-      "checks": 49,
-      "up": 49,
+      "checks": 50,
+      "up": 50,
       "uptime": 100.0
     }
   },
-  "total_checks": 98
+  "total_checks": 100,
+  "incidents_seen": [],
+  "incidents_before_monitoring": [
+    {
+      "at": "قبل بدء الفحص",
+      "title": "انقطاع 502 على kayanpanel.com",
+      "detail": "الموقع رجّع 502. حصل قبل أول فحص (2026-12-24T16:16Z) فمفيش توقيت مسجّل له من الفحص نفسه — وهو السبب إن الفحص الخارجي اتعمل."
+    }
+  ]
 }
