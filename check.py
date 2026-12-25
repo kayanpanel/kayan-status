@@ -51,8 +51,31 @@ def main():
             out[t] = {"checks": len(sel), "up": up, "uptime": (round(100.0 * up / len(sel), 3) if sel else None)}
         return out
 
+    # What the schedule says and what GitHub delivers are two different numbers. The
+    # cron is */5; the runs land 33-65 minutes apart because GitHub delays scheduled
+    # workflows on a quiet repository. The page states the interval it actually keeps,
+    # measured from the log, instead of the one the cron asks for.
+    def real_interval(hist_rows, keep=20):
+        ts = sorted({r["ts"] for r in hist_rows if r["target"] == "home"})
+        gaps = []
+        for a, b in zip(ts, ts[1:]):
+            ta = datetime.datetime.strptime(a, "%Y-%m-%dT%H:%M:%SZ")
+            tb = datetime.datetime.strptime(b, "%Y-%m-%dT%H:%M:%SZ")
+            g = int((tb - ta).total_seconds() // 60)
+            if g > 0:
+                gaps.append(g)
+        gaps = gaps[-keep:]
+        if not gaps:
+            return None, 0
+        gaps.sort()
+        return gaps[len(gaps) // 2], len(gaps)
+
+    iv, iv_n = real_interval(hist)
     status = {
         "generated": now,
+        "interval_minutes": iv,
+        "interval_note": "the cron asks for 5 minutes; GitHub runs it about every %s minutes" % (iv if iv else "?"),
+        "interval_samples": iv_n,
         "targets": {t[0]: t[1] for t in TARGETS},
         "last": [{"ts": r[0], "target": r[1], "code": r[3], "ms": r[4], "state": r[5]} for r in rows],
         "w7": window(7),
@@ -76,7 +99,7 @@ h1{font-size:24px}.ok{color:#3fb950}.bad{color:#f85149}.muted{color:#8b949e}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid #21262d;padding:8px;text-align:right}
 code{background:#161b22;padding:2px 6px;border-radius:6px}</style>
 <h1>حالة كيان بانل</h1>
-<p class="muted">فحص خارجي كل ٥ دقايق من GitHub Actions. آخر تحديث: <code>__GEN__</code></p>
+<p class="muted">فحص خارجي من GitHub Actions. الجدول كل ٥ دقايق، والتنفيذ الفعلي كل ~__IV__ دقيقة (وسيط آخر __IVN__ فحص) — GitHub بيأخّر الجدولة على الريبو الهادئ، فالرقم المكتوب هنا هو ما يحصل فعلًا. آخر تحديث: <code>__GEN__</code></p>
 <table><tr><th>الخدمة</th><th>آخر فحص</th><th>٧ أيام</th><th>٣٠ يوم</th></tr>__ROWS__</table>
 <p class="muted">السجل الكامل: <code>history/checks.csv</code> — ملخص آلي: <code>status.json</code></p>
 </html>"""
@@ -86,6 +109,7 @@ code{background:#161b22;padding:2px 6px;border-radius:6px}</style>
         cls = "ok" if last[5] == "up" else "bad"
         trs.append(f'<tr><td>{t} — <code>{last[2]}</code></td><td class="{cls}">{last[5]} ({last[3]}, {last[4]}ms)</td><td>{cell(t,"w7")}</td><td>{cell(t,"w30")}</td></tr>')
     html = html.replace("__GEN__", now).replace("__ROWS__", "".join(trs))
+    html = html.replace("__IV__", str(iv) if iv else "?").replace("__IVN__", str(iv_n))
     with open("index.html", "w") as f:
         f.write(html)
 
