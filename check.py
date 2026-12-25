@@ -172,7 +172,7 @@ __INCIDENTS__
         inc.append('<tr><td>—</td><td class="ok">مفيش انقطاع مسجّل</td><td>من أول فحص</td></tr>')
     html = html.replace("__GEN__", now).replace("__ROWS__", "".join(trs))
     html = html.replace("__IV__", str(iv) if iv else "?").replace("__IVN__", str(iv_n))
-    html = html.replace("__INCIDENTS__", "<table><tr><th>الوقت</th><th>الحادثة</th><th>المدة</th></tr>" + "".join(inc) + "</table>")
+    html = html.replace("__INCIDENTS__", "<table><tr><th>الوقت</th><th>الحادثة</th><th>المدة / التفاصيل</th></tr>" + "".join(inc) + "</table>")
     html = html.replace("__FIRST__", first_check or "—")
     with open("index.html", "w") as f:
         f.write(html)
