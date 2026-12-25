@@ -50,12 +50,21 @@ def down_runs(hist):
                 start = r
             elif r["state"] == "up" and start is not None:
                 mins = int((parse(r["ts"]) - parse(start["ts"])).total_seconds() // 60)
+                n = len([x for x in rows if start["ts"] <= x["ts"] < r["ts"] and x["state"] == "down"])
                 out.append({"target": target, "start": start["ts"], "end": r["ts"],
-                            "minutes": mins, "code": start["code"]})
+                            "minutes": mins, "code": start["code"], "checks": n})
                 start = None
         if start is not None:
+            n = len([x for x in rows if x["ts"] >= start["ts"] and x["state"] == "down"])
             out.append({"target": target, "start": start["ts"], "end": None,
-                        "minutes": None, "code": start["code"]})
+                        "minutes": None, "code": start["code"], "checks": n})
+    return out
+
+def trailing_downs(hist):
+    """How many checks in a row each target has failed, counting back from the newest."""
+    out = {}
+    for r in sorted(hist, key=lambda r: r["ts"]):
+        out[r["target"]] = (out.get(r["target"], 0) + 1) if r["state"] == "down" else 0
     return out
 
 def main():
@@ -142,6 +151,7 @@ code{background:#161b22;padding:2px 6px;border-radius:6px}
 <table><tr><th>الخدمة</th><th>آخر فحص</th><th>٧ أيام</th><th>٣٠ يوم</th></tr>__ROWS__</table>
 <h2>سجل الحوادث</h2>
 __INCIDENTS__
+<p class="muted">فحص واحد فاشل يتسجّل هنا كبلب ومش بينبّه حد؛ التنبيه بيتبعت بس بعد فحصين فاشلين ورا بعض.</p>
 <p class="muted">السجل الكامل: <code>history/checks.csv</code> — ملخص آلي: <code>status.json</code>. أول فحص: <code>__FIRST__</code>.</p>
 </html>"""
     trs = []
@@ -153,6 +163,8 @@ __INCIDENTS__
     for i in incidents:
         span = f'{i["start"]} → {i["end"] or "لسه واقف"}'
         mins = f'{i["minutes"]} دقيقة' if i["minutes"] is not None else "مدة غير معروفة"
+        if i.get("checks") == 1:
+            mins = "بلب واحد (فحص واحد فاشل) — " + mins
         inc.append(f'<tr><td>{span}</td><td class="bad">{i["target"]} وقع (HTTP {i["code"]})</td><td>{mins}</td></tr>')
     for c in CURATED:
         inc.append(f'<tr><td>{c["at"]}</td><td>{c["title"]}</td><td class="muted">{c["detail"]}</td></tr>')
@@ -160,15 +172,22 @@ __INCIDENTS__
         inc.append('<tr><td>—</td><td class="ok">مفيش انقطاع مسجّل</td><td>من أول فحص</td></tr>')
     html = html.replace("__GEN__", now).replace("__ROWS__", "".join(trs))
     html = html.replace("__IV__", str(iv) if iv else "?").replace("__IVN__", str(iv_n))
-    html = html.replace("__INCIDENTS__", "<table><tr><th>الوقت</th><th>الحادثة</th><th>المدة / التفاصيل</th></tr>" + "".join(inc) + "</table>")
+    html = html.replace("__INCIDENTS__", "<table><tr><th>الوقت</th><th>الحادثة</th><th>المدة</th></tr>" + "".join(inc) + "</table>")
     html = html.replace("__FIRST__", first_check or "—")
     with open("index.html", "w") as f:
         f.write(html)
 
+    # One failed check is a blip, not an outage. A monitor that wakes him on a single
+    # failure is worse than no monitor, so the job only fails (which is what can email)
+    # when a target has failed twice in a row.
     down = [r for r in rows if r[5] == "down"]
-    if down:
-        print("DOWN: " + ", ".join(f"{r[1]} code={r[3]}" for r in down))
+    trail = trailing_downs(hist)
+    alarm = [r for r in down if trail.get(r[1], 0) >= 2]
+    if alarm:
+        print("DOWN (2+ in a row): " + ", ".join(f"{r[1]} code={r[3]}" for r in alarm))
         sys.exit(1)
+    if down:
+        print("blip, not alarming: " + ", ".join(f"{r[1]} code={r[3]}" for r in down))
     print("all up")
 
 main()
