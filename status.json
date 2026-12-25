@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-25T12:20:16Z",
-  "interval_minutes": 44,
-  "interval_note": "the cron asks for 5 minutes; GitHub runs it about every 44 minutes",
+  "generated": "2026-12-25T13:16:10Z",
+  "interval_minutes": 45,
+  "interval_note": "the cron asks for 5 minutes; GitHub runs it about every 45 minutes",
   "interval_samples": 20,
   "targets": {
     "home": "https://kayanpanel.com/",
@@ -9,43 +9,43 @@
   },
   "last": [
     {
-      "ts": "2026-12-25T12:20:16Z",
+      "ts": "2026-12-25T13:16:10Z",
       "target": "home",
       "code": 200,
-      "ms": 541,
+      "ms": 201,
       "state": "up"
     },
     {
-      "ts": "2026-12-25T12:20:16Z",
+      "ts": "2026-12-25T13:16:10Z",
       "target": "health",
       "code": 200,
-      "ms": 161,
+      "ms": 155,
       "state": "up"
     }
   ],
   "w7": {
     "home": {
-      "checks": 31,
-      "up": 31,
+      "checks": 32,
+      "up": 32,
       "uptime": 100.0
     },
     "health": {
-      "checks": 31,
-      "up": 31,
+      "checks": 32,
+      "up": 32,
       "uptime": 100.0
     }
   },
   "w30": {
     "home": {
-      "checks": 31,
-      "up": 31,
+      "checks": 32,
+      "up": 32,
       "uptime": 100.0
     },
     "health": {
-      "checks": 31,
-      "up": 31,
+      "checks": 32,
+      "up": 32,
       "uptime": 100.0
     }
   },
-  "total_checks": 62
+  "total_checks": 64
 }
