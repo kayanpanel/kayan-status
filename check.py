@@ -9,6 +9,17 @@ TARGETS = [
 ]
 OUT = "history/checks.csv"
 
+# Outages the checker did not see, written by hand with the date they are known by.
+# Everything the checker sees is derived from history/checks.csv; this list only
+# covers what happened before the first check ran, and says so.
+CURATED = [
+    {
+        "at": "قبل بدء الفحص",
+        "title": "انقطاع 502 على kayanpanel.com",
+        "detail": "الموقع رجّع 502. حصل قبل أول فحص (2026-12-24T16:16Z) فمفيش توقيت مسجّل له من الفحص نفسه — وهو السبب إن الفحص الخارجي اتعمل.",
+    },
+]
+
 def probe(url, needle):
     start = time.time()
     code, body, ok = 0, "", False
@@ -17,11 +28,35 @@ def probe(url, needle):
         with urllib.request.urlopen(req, timeout=25) as r:
             code = r.status
             body = r.read(200000).decode("utf-8", "ignore")
-        ok = (code == 200 and needle in body)
+            ok = (code == 200 and needle in body)
     except Exception as e:
         body = str(e)
     ms = int((time.time() - start) * 1000)
     return code, ms, ok
+
+def parse(ts):
+    return datetime.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+
+def down_runs(hist):
+    """Every stretch where a target answered down, taken from the checks themselves."""
+    out = []
+    by = {}
+    for r in sorted(hist, key=lambda r: r["ts"]):
+        by.setdefault(r["target"], []).append(r)
+    for target, rows in by.items():
+        start = None
+        for r in rows:
+            if r["state"] == "down" and start is None:
+                start = r
+            elif r["state"] == "up" and start is not None:
+                mins = int((parse(r["ts"]) - parse(start["ts"])).total_seconds() // 60)
+                out.append({"target": target, "start": start["ts"], "end": r["ts"],
+                            "minutes": mins, "code": start["code"]})
+                start = None
+        if start is not None:
+            out.append({"target": target, "start": start["ts"], "end": None,
+                        "minutes": None, "code": start["code"]})
+    return out
 
 def main():
     os.makedirs("history", exist_ok=True)
@@ -46,7 +81,7 @@ def main():
         cut = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
         out = {}
         for t in [t[0] for t in TARGETS]:
-            sel = [r for r in hist if r["target"] == t and datetime.datetime.strptime(r["ts"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc) >= cut]
+            sel = [r for r in hist if r["target"] == t and parse(r["ts"]) >= cut]
             up = sum(1 for r in sel if r["state"] == "up")
             out[t] = {"checks": len(sel), "up": up, "uptime": (round(100.0 * up / len(sel), 3) if sel else None)}
         return out
@@ -59,9 +94,7 @@ def main():
         ts = sorted({r["ts"] for r in hist_rows if r["target"] == "home"})
         gaps = []
         for a, b in zip(ts, ts[1:]):
-            ta = datetime.datetime.strptime(a, "%Y-%m-%dT%H:%M:%SZ")
-            tb = datetime.datetime.strptime(b, "%Y-%m-%dT%H:%M:%SZ")
-            g = int((tb - ta).total_seconds() // 60)
+            g = int((parse(b) - parse(a)).total_seconds() // 60)
             if g > 0:
                 gaps.append(g)
         gaps = gaps[-keep:]
@@ -71,19 +104,24 @@ def main():
         return gaps[len(gaps) // 2], len(gaps)
 
     iv, iv_n = real_interval(hist)
+    incidents = down_runs(hist)
+    first_check = min((r["ts"] for r in hist), default=None)
     status = {
         "generated": now,
         "interval_minutes": iv,
         "interval_note": "the cron asks for 5 minutes; GitHub runs it about every %s minutes" % (iv if iv else "?"),
         "interval_samples": iv_n,
+        "first_check": first_check,
         "targets": {t[0]: t[1] for t in TARGETS},
         "last": [{"ts": r[0], "target": r[1], "code": r[3], "ms": r[4], "state": r[5]} for r in rows],
         "w7": window(7),
         "w30": window(30),
         "total_checks": len(hist),
+        "incidents_seen": incidents,
+        "incidents_before_monitoring": CURATED,
     }
     with open("status.json", "w") as f:
-        json.dump(status, f, indent=2)
+        json.dump(status, f, indent=2, ensure_ascii=False)
 
     def cell(t, w):
         d = status[w][t]
@@ -92,24 +130,38 @@ def main():
         return f'{d["uptime"]}% of {d["checks"]} checks'
 
     html = """<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حالة كيان بانل</title>
-<style>body{font:16px/1.7 system-ui;max-width:760px;margin:40px auto;padding:0 16px;background:#0b0f14;color:#e6edf3}
-h1{font-size:24px}.ok{color:#3fb950}.bad{color:#f85149}.muted{color:#8b949e}
+<style>
+body{font:16px/1.7 system-ui;max-width:760px;margin:40px auto;padding:0 16px;background:#0b0f14;color:#e6edf3}
+h1{font-size:24px}h2{font-size:18px;margin-top:32px}.ok{color:#3fb950}.bad{color:#f85149}.muted{color:#8b949e}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid #21262d;padding:8px;text-align:right}
-code{background:#161b22;padding:2px 6px;border-radius:6px}</style>
+code{background:#161b22;padding:2px 6px;border-radius:6px}
+</style>
 <h1>حالة كيان بانل</h1>
 <p class="muted">فحص خارجي من GitHub Actions. الجدول كل ٥ دقايق، والتنفيذ الفعلي كل ~__IV__ دقيقة (وسيط آخر __IVN__ فحص) — GitHub بيأخّر الجدولة على الريبو الهادئ، فالرقم المكتوب هنا هو ما يحصل فعلًا. آخر تحديث: <code>__GEN__</code></p>
 <table><tr><th>الخدمة</th><th>آخر فحص</th><th>٧ أيام</th><th>٣٠ يوم</th></tr>__ROWS__</table>
-<p class="muted">السجل الكامل: <code>history/checks.csv</code> — ملخص آلي: <code>status.json</code></p>
+<h2>سجل الحوادث</h2>
+__INCIDENTS__
+<p class="muted">السجل الكامل: <code>history/checks.csv</code> — ملخص آلي: <code>status.json</code>. أول فحص: <code>__FIRST__</code>.</p>
 </html>"""
     trs = []
     for t in [t[0] for t in TARGETS]:
         last = [r for r in rows if r[1] == t][-1]
         cls = "ok" if last[5] == "up" else "bad"
         trs.append(f'<tr><td>{t} — <code>{last[2]}</code></td><td class="{cls}">{last[5]} ({last[3]}, {last[4]}ms)</td><td>{cell(t,"w7")}</td><td>{cell(t,"w30")}</td></tr>')
+    inc = []
+    for i in incidents:
+        span = f'{i["start"]} → {i["end"] or "لسه واقف"}'
+        mins = f'{i["minutes"]} دقيقة' if i["minutes"] is not None else "مدة غير معروفة"
+        inc.append(f'<tr><td>{span}</td><td class="bad">{i["target"]} وقع (HTTP {i["code"]})</td><td>{mins}</td></tr>')
+    for c in CURATED:
+        inc.append(f'<tr><td>{c["at"]}</td><td>{c["title"]}</td><td class="muted">{c["detail"]}</td></tr>')
+    if not inc:
+        inc.append('<tr><td>—</td><td class="ok">مفيش انقطاع مسجّل</td><td>من أول فحص</td></tr>')
     html = html.replace("__GEN__", now).replace("__ROWS__", "".join(trs))
     html = html.replace("__IV__", str(iv) if iv else "?").replace("__IVN__", str(iv_n))
+    html = html.replace("__INCIDENTS__", "<table><tr><th>الوقت</th><th>الحادثة</th><th>المدة</th></tr>" + "".join(inc) + "</table>")
+    html = html.replace("__FIRST__", first_check or "—")
     with open("index.html", "w") as f:
         f.write(html)
 
