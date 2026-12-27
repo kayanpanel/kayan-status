@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-27T04:54:35Z",
-  "interval_minutes": 31,
-  "interval_note": "the cron asks for 5 minutes; GitHub runs it about every 31 minutes",
+  "generated": "2026-12-27T05:30:20Z",
+  "interval_minutes": 32,
+  "interval_note": "the cron asks for 5 minutes; GitHub runs it about every 32 minutes",
   "interval_samples": 20,
   "first_check": "2026-12-24T16:16:14Z",
   "targets": {
@@ -10,14 +10,14 @@
   },
   "last": [
     {
-      "ts": "2026-12-27T04:54:35Z",
+      "ts": "2026-12-27T05:30:20Z",
       "target": "home",
       "code": 200,
-      "ms": 935,
+      "ms": 1232,
       "state": "up"
     },
     {
-      "ts": "2026-12-27T04:54:35Z",
+      "ts": "2026-12-27T05:30:20Z",
       "target": "health",
       "code": 200,
       "ms": 501,
@@ -26,29 +26,29 @@
   ],
   "w7": {
     "home": {
-      "checks": 88,
-      "up": 87,
-      "uptime": 98.864
+      "checks": 89,
+      "up": 88,
+      "uptime": 98.876
     },
     "health": {
-      "checks": 88,
-      "up": 87,
-      "uptime": 98.864
+      "checks": 89,
+      "up": 88,
+      "uptime": 98.876
     }
   },
   "w30": {
     "home": {
-      "checks": 88,
-      "up": 87,
-      "uptime": 98.864
+      "checks": 89,
+      "up": 88,
+      "uptime": 98.876
     },
     "health": {
-      "checks": 88,
-      "up": 87,
-      "uptime": 98.864
+      "checks": 89,
+      "up": 88,
+      "uptime": 98.876
     }
   },
-  "total_checks": 176,
+  "total_checks": 178,
   "incidents_seen": [
     {
       "target": "home",
