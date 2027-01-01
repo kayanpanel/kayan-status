@@ -513,3 +513,5 @@ ts,target,url,code,ms,state
 2027-01-01T11:30:15Z,health,https://kayanpanel.com/healthz,200,404,up
 2027-01-01T12:08:08Z,home,https://kayanpanel.com/,200,1264,up
 2027-01-01T12:08:08Z,health,https://kayanpanel.com/healthz,200,556,up
+2027-01-01T12:55:33Z,home,https://kayanpanel.com/,200,958,up
+2027-01-01T12:55:33Z,health,https://kayanpanel.com/healthz,200,431,up
